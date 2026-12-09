@@ -1,6 +1,8 @@
 # Data is downloaded by src/download_data.py, keep it out of Git
 data/raw/
 data/clean/
+data/*.db
+data/*.db-journal
 __pycache__/
 .ipynb_checkpoints/
 .venv/
