@@ -94,9 +94,11 @@ log(f"- payments: removed {before - len(payments)} rows with payment_type 'not_d
 reviews = raw["reviews"].copy()
 for c in ("review_creation_date", "review_answer_timestamp"):
     reviews[c] = pd.to_datetime(reviews[c])
+for c in ("review_comment_title", "review_comment_message"):
+    reviews[c] = reviews[c].str.replace(r"[\r\n]+", " ", regex=True).str.strip()
 before = len(reviews)
 reviews = reviews.sort_values("review_answer_timestamp").drop_duplicates("order_id", keep="last")
-log(f"- reviews: kept the latest review per order (removed {before - len(reviews):,} extra reviews)")
+log(f"- reviews: removed line breaks inside comments, kept the latest review per order (removed {before - len(reviews):,} extra reviews)")
 
 # Customers and sellers: tidy text
 customers = raw["customers"].copy()

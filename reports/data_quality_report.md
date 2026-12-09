@@ -35,7 +35,7 @@
 - products: fixed 'lenght' column typos, translated categories to English, 610 products labelled 'unknown', filled size/weight gaps with medians
 - order_items: parsed shipping_limit_date, added item_total = price + freight_value
 - payments: removed 3 rows with payment_type 'not_defined'
-- reviews: kept the latest review per order (removed 559 extra reviews)
+- reviews: removed line breaks inside comments, kept the latest review per order (removed 559 extra reviews)
 - customers, sellers: city names converted to Title Case
 
 ## Output
