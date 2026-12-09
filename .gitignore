@@ -1,0 +1,7 @@
+# Data is downloaded by src/download_data.py, keep it out of Git
+data/raw/
+data/clean/
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+*.pbix.bak
