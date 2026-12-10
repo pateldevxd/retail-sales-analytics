@@ -28,7 +28,7 @@ retail-sales-analytics/
 ├── data/clean/        cleaned tables + sales_master.csv (not in Git)
 ├── src/               download_data.py, clean_data.py, load_to_db.py, run_sql_analysis.py
 ├── sql/               01_schema.sql, 02_business_queries.sql
-├── notebooks/         EDA and forecasting notebooks
+├── notebooks/         01_eda.ipynb (charts in reports/figures)
 ├── spark/             PySpark processing
 ├── airflow/dags/      ETL pipeline
 ├── dashboard/         Power BI file + screenshots
@@ -47,7 +47,7 @@ python src/run_sql_analysis.py  # runs sql/02_business_queries.sql
 ## Progress
 - [x] Step 1 - Data download and cleaning ([report](reports/data_quality_report.md))
 - [x] Step 2 - SQL analysis ([queries](sql/02_business_queries.sql), [results](reports/sql_findings.md))
-- [ ] Step 3 - Exploratory analysis (EDA)
+- [x] Step 3 - Exploratory analysis ([notebook](notebooks/01_eda.ipynb))
 - [ ] Step 4 - PySpark processing
 - [ ] Step 5 - BigQuery
 - [ ] Step 6 - Airflow ETL pipeline
@@ -61,10 +61,21 @@ python src/run_sql_analysis.py  # runs sql/02_business_queries.sql
 - Average review score: 4.07 / 5
 - Top categories by revenue: health & beauty, watches & gifts, bed/bath/table, sports & leisure, computer accessories
 
+## Highlights from the EDA
+
+![Monthly revenue](reports/figures/01_monthly_revenue.png)
+
+![Review score by delivery timing](reports/figures/06_delay_vs_review.png)
+
+- Monday is the busiest day and 76% of orders come in between 10:00 and 22:00 ([heatmap](reports/figures/02_weekday_hour_heatmap.png))
+- The top 10 of 74 categories bring 62% of revenue ([chart](reports/figures/03_top_categories.png))
+- Median delivery is 10 days; 90% of orders arrive within 23 days ([chart](reports/figures/05_delivery_time_distribution.png))
+- 67% of credit card orders are paid in installments
+
 ## SQL findings
 - **Late delivery kills reviews:** orders that arrive on time or early average **4.2-4.3 stars**, but orders 6+ days late drop to **1.7-1.8 stars**, and over 3 in 4 of them get a bad review (1-2 stars).
 - **Almost no one comes back:** only **3%** of customers order again, yet repeat customers spend **~1.9x more** (R$ 260 vs R$ 138).
-- **Sao Paulo dominates:** SP brings **38%** of revenue with the fastest delivery (8.8 days). Customers in the North wait up to 28 days.
+- **Sao Paulo dominates:** SP brings **38%** of revenue with the fastest delivery (8.8 days). Customers in the North wait up to 29 days.
 - **Top categories:** health & beauty (9.3% of revenue), watches & gifts (8.8%) and bed/bath/table (7.7%).
 - **Payments:** 77% of orders use credit card, paid in 3.5 installments on average.
 - **Growth:** monthly revenue grew from R$ 112K (Jan 2017) to R$ 0.84-0.98M per month in 2018, with a Black Friday peak in Nov 2017.
