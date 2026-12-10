@@ -54,9 +54,9 @@ Same queries as `cloud/bigquery_analysis.sql`, run locally to check the logic.
 
 | segment          |   customers |   avg_spend |   avg_days_since_last_order |   share_pct |
 |:-----------------|------------:|------------:|----------------------------:|------------:|
-| Lost customer    |       34228 |       55.68 |                      343.00 |       36.00 |
-| New customer     |       22069 |       55.70 |                       95.00 |       23.20 |
-| Lost big spender |       21110 |      268.47 |                      342.00 |       22.20 |
-| New big spender  |       14689 |      268.32 |                       97.00 |       15.50 |
-| Loyal - slipping |        1651 |      252.43 |                      326.00 |        1.70 |
-| Loyal - active   |        1236 |      269.99 |                       94.00 |        1.30 |
+| Lost customer    |       34273 |       55.72 |                      343.00 |       36.10 |
+| New customer     |       22024 |       55.64 |                       95.00 |       23.20 |
+| Lost big spender |       21070 |      268.72 |                      342.00 |       22.20 |
+| New big spender  |       14729 |      267.97 |                       97.00 |       15.50 |
+| Loyal - slipping |        1646 |      252.87 |                      326.00 |        1.70 |
+| Loyal - active   |        1241 |      269.34 |                       94.00 |        1.30 |

@@ -82,9 +82,9 @@ WITH rfm AS (
     recency_days,
     frequency,
     monetary,
-    6 - NTILE(5) OVER (ORDER BY recency_days)  AS r_score,   -- recent = high score
-    NTILE(5) OVER (ORDER BY frequency)         AS f_score,
-    NTILE(5) OVER (ORDER BY monetary)          AS m_score
+    6 - NTILE(5) OVER (ORDER BY recency_days, customer_unique_id) AS r_score,  -- recent = high score; id breaks ties
+    NTILE(5) OVER (ORDER BY frequency, customer_unique_id)    AS f_score,
+    NTILE(5) OVER (ORDER BY monetary, customer_unique_id)     AS m_score
   FROM `your-project-id.olist.customer_features`
 )
 SELECT
