@@ -29,7 +29,7 @@ retail-sales-analytics/
 ├── src/               download_data.py, clean_data.py, load_to_db.py, run_sql_analysis.py
 ├── sql/               01_schema.sql, 02_business_queries.sql
 ├── notebooks/         01_eda.ipynb (charts in reports/figures)
-├── spark/             PySpark processing
+├── spark/             process_orders.py (feature tables in data/features)
 ├── airflow/dags/      ETL pipeline
 ├── dashboard/         Power BI file + screenshots
 └── reports/           data quality report and findings
@@ -42,13 +42,14 @@ python src/download_data.py     # or: kaggle datasets download olistbr/brazilian
 python src/clean_data.py
 python src/load_to_db.py        # builds data/olist.db (SQLite) - or set DATABASE_URL for PostgreSQL/MySQL
 python src/run_sql_analysis.py  # runs sql/02_business_queries.sql
+python spark/process_orders.py  # PySpark feature tables -> data/features (needs Java 17+)
 ```
 
 ## Progress
 - [x] Step 1 - Data download and cleaning ([report](reports/data_quality_report.md))
 - [x] Step 2 - SQL analysis ([queries](sql/02_business_queries.sql), [results](reports/sql_findings.md))
 - [x] Step 3 - Exploratory analysis ([notebook](notebooks/01_eda.ipynb))
-- [ ] Step 4 - PySpark processing
+- [x] Step 4 - PySpark processing ([job](spark/process_orders.py))
 - [ ] Step 5 - BigQuery
 - [ ] Step 6 - Airflow ETL pipeline
 - [ ] Step 7 - Machine learning (forecasting + repeat customers)
@@ -71,6 +72,17 @@ python src/run_sql_analysis.py  # runs sql/02_business_queries.sql
 - The top 10 of 74 categories bring 62% of revenue ([chart](reports/figures/03_top_categories.png))
 - Median delivery is 10 days; 90% of orders arrive within 23 days ([chart](reports/figures/05_delivery_time_distribution.png))
 - 67% of credit card orders are paid in installments
+
+## PySpark feature tables
+`spark/process_orders.py` joins 112K order items with orders, products, customers, reviews and payments in Spark, then builds:
+
+| Table | Rows | What it holds | Used for |
+|---|---|---|---|
+| `daily_category_sales` | 54,020 | Revenue and orders per day for each of 74 categories (zero-filled), with day of week, weekend, Black Friday week, 1-day and 7-day lags, 7- and 28-day rolling averages | Demand forecasting |
+| `customer_features` | 94,983 | Recency, frequency, monetary value, average review and delivery time, first-order details, favourite category | Repeat-customer model |
+| `seller_summary` | 3,053 | Orders, revenue, average review, late-delivery rate, revenue rank | Seller performance |
+
+Spark techniques used: multi-table joins, caching, `groupBy` aggregations, calendar generation with `sequence` + `explode`, `crossJoin` to fill missing days, and window functions (`lag`, rolling `avg` over `rowsBetween`, `row_number`, `dense_rank`).
 
 ## SQL findings
 - **Late delivery kills reviews:** orders that arrive on time or early average **4.2-4.3 stars**, but orders 6+ days late drop to **1.7-1.8 stars**, and over 3 in 4 of them get a bad review (1-2 stars).
