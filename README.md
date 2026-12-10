@@ -28,7 +28,7 @@ retail-sales-analytics/
 ├── data/clean/        cleaned tables + sales_master.csv (not in Git)
 ├── src/               download_data.py, clean_data.py, load_to_db.py, run_sql_analysis.py
 ├── sql/               01_schema.sql, 02_business_queries.sql
-├── notebooks/         01_eda.ipynb (charts in reports/figures)
+├── notebooks/         01_eda.ipynb, 02_ml_models.ipynb (charts in reports/figures)
 ├── spark/             process_orders.py (feature tables in data/features)
 ├── cloud/             BigQuery loader, BigQuery SQL, local DuckDB test
 ├── airflow/           dags/olist_sales_pipeline.py + setup guide
@@ -55,7 +55,7 @@ python cloud/load_to_bigquery.py   # upload to BigQuery (set GCP_PROJECT first, 
 - [x] Step 4 - PySpark processing ([job](spark/process_orders.py))
 - [x] Step 5 - BigQuery ([loader](cloud/load_to_bigquery.py), [SQL](cloud/bigquery_analysis.sql), [local preview](reports/bigquery_preview.md))
 - [x] Step 6 - Airflow ETL pipeline ([DAG](airflow/dags/olist_sales_pipeline.py), [how to run](airflow/README.md))
-- [ ] Step 7 - Machine learning (forecasting + repeat customers)
+- [x] Step 7 - Machine learning ([notebook](notebooks/02_ml_models.ipynb))
 - [ ] Step 8 - Power BI dashboard
 
 ## First findings
@@ -75,6 +75,27 @@ python cloud/load_to_bigquery.py   # upload to BigQuery (set GCP_PROJECT first, 
 - The top 10 of 74 categories bring 62% of revenue ([chart](reports/figures/03_top_categories.png))
 - Median delivery is 10 days; 90% of orders arrive within 23 days ([chart](reports/figures/05_delivery_time_distribution.png))
 - 67% of credit card orders are paid in installments
+
+## Machine learning
+Both models use **time-based splits** (train on the past, test on later months) and are compared with simple baselines. Notebook: [02_ml_models.ipynb](notebooks/02_ml_models.ipynb).
+
+**A. Weekly demand forecast per category** (gradient boosting, top 30 categories = 94% of revenue)
+
+| Method (test: Jun-Aug 2018) | Error (WAPE) |
+|---|---|
+| **Gradient boosting model** | **27.3%** |
+| Last 4-week average | 29.1% |
+| Last 12-week average | 30.3% |
+| Same as last week | 32.4% |
+
+For total weekly revenue the error falls from 18.0% to 13.3%, and the model wins in 20 of 30 categories. The gain is modest: on the validation months it only tied the baseline.
+
+![Forecast vs actual](reports/figures/09_forecast_vs_actual.png)
+
+**B. Will a new customer buy again?** (gradient boosting classifier, first-order features only to avoid leakage)
+- ROC-AUC **0.57**: first-order data only weakly predicts a return, which is itself a finding.
+- The top 10% of scored customers return **1.8x** more often than average: a better target list for retention campaigns.
+- Strongest signal is the first category: fashion bags (7.0%), bed/bath/table (5.8%) and furniture (5.7%) buyers return far more than electronics (2.4%) or games (1.8%) buyers.
 
 ## PySpark feature tables
 `spark/process_orders.py` joins 112K order items with orders, products, customers, reviews and payments in Spark, then builds:
