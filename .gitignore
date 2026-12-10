@@ -3,6 +3,7 @@ data/raw/
 data/clean/
 data/features/
 models/
+dashboard/data/
 data/*.db
 data/*.db-journal
 __pycache__/
