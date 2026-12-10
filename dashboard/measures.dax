@@ -1,0 +1,111 @@
+// =============================================================
+// Olist Sales Dashboard - DAX measures
+// Create a table called "_Measures" (Home > Enter data > Load) and
+// add each measure to it (Modeling > New measure), then copy the code.
+// =============================================================
+
+// ---------- Sales ----------
+Total Revenue = SUM ( fact_sales[price] )
+
+Orders = DISTINCTCOUNT ( fact_sales[order_id] )
+
+Customers = DISTINCTCOUNT ( fact_sales[customer_unique_id] )
+
+Avg Order Value = DIVIDE ( [Total Revenue], [Orders] )
+
+Items per Order = DIVIDE ( COUNTROWS ( fact_sales ), [Orders] )
+
+Freight Share % =
+DIVIDE (
+    SUM ( fact_sales[freight_value] ),
+    [Total Revenue] + SUM ( fact_sales[freight_value] )
+)
+
+// ---------- Time intelligence (needs dim_date marked as date table) ----------
+Revenue Previous Month =
+CALCULATE ( [Total Revenue], DATEADD ( dim_date[date], -1, MONTH ) )
+
+Revenue MoM % =
+DIVIDE ( [Total Revenue] - [Revenue Previous Month], [Revenue Previous Month] )
+
+Revenue Same Period LY =
+CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+
+Revenue YoY % =
+DIVIDE ( [Total Revenue] - [Revenue Same Period LY], [Revenue Same Period LY] )
+
+Revenue YTD = TOTALYTD ( [Total Revenue], dim_date[date] )
+
+Revenue 3M Rolling Avg =
+DIVIDE (
+    CALCULATE ( [Total Revenue], DATESINPERIOD ( dim_date[date], MAX ( dim_date[date] ), -3, MONTH ) ),
+    3
+)
+
+// ---------- Category ----------
+Category Revenue Rank =
+RANKX ( ALL ( dim_category[category_name] ), [Total Revenue], , DESC, DENSE )
+
+Revenue Share % =
+DIVIDE ( [Total Revenue], CALCULATE ( [Total Revenue], ALL ( dim_category ) ) )
+
+// ---------- Delivery & satisfaction (calculated per order, not per item) ----------
+Avg Delivery Days =
+AVERAGEX (
+    SUMMARIZE ( fact_sales, fact_sales[order_id], "d", MAX ( fact_sales[delivery_days] ) ),
+    [d]
+)
+
+Late Delivery % =
+AVERAGEX (
+    SUMMARIZE ( fact_sales, fact_sales[order_id], "late", MAX ( fact_sales[is_late] ) ),
+    [late]
+)
+
+Avg Review =
+AVERAGEX (
+    SUMMARIZE ( fact_sales, fact_sales[order_id], "r", MAX ( fact_sales[review_score] ) ),
+    [r]
+)
+
+Bad Review % =
+VAR reviews =
+    SUMMARIZE ( fact_sales, fact_sales[order_id], "r", MAX ( fact_sales[review_score] ) )
+RETURN
+    DIVIDE ( COUNTROWS ( FILTER ( reviews, [r] <= 2 ) ), COUNTROWS ( FILTER ( reviews, NOT ISBLANK ( [r] ) ) ) )
+
+// ---------- Customers ----------
+Repeat Customer % =
+VAR inContext = TREATAS ( VALUES ( fact_sales[customer_unique_id] ), dim_customer[customer_unique_id] )
+RETURN
+    DIVIDE (
+        CALCULATE ( COUNTROWS ( dim_customer ), dim_customer[is_repeat] = 1, inContext ),
+        CALCULATE ( COUNTROWS ( dim_customer ), inContext )
+    )
+
+Revenue per Customer = DIVIDE ( [Total Revenue], [Customers] )
+
+// ---------- Forecast (Step 7 model, test weeks Jun-Aug 2018) ----------
+Actual Revenue (Test) = SUM ( fact_forecast[actual] )
+
+Forecast Revenue = SUM ( fact_forecast[forecast] )
+
+Baseline Revenue = SUM ( fact_forecast[avg_4w] )
+
+Forecast Error % =
+DIVIDE ( SUMX ( fact_forecast, ABS ( fact_forecast[actual] - fact_forecast[forecast] ) ), [Actual Revenue (Test)] )
+
+Baseline Error % =
+DIVIDE ( SUMX ( fact_forecast, ABS ( fact_forecast[actual] - fact_forecast[avg_4w] ) ), [Actual Revenue (Test)] )
+
+// ---------- Calculated column (add to fact_sales: Modeling > New column) ----------
+// Delivery Timing =
+// SWITCH (
+//     TRUE (),
+//     ISBLANK ( fact_sales[delay_days] ), "Not delivered",
+//     fact_sales[delay_days] <= -10, "1. 10+ days early",
+//     fact_sales[delay_days] <= 0,   "2. 0-10 days early",
+//     fact_sales[delay_days] <= 5,   "3. 1-5 days late",
+//     fact_sales[delay_days] <= 15,  "4. 6-15 days late",
+//     "5. 15+ days late"
+// )
