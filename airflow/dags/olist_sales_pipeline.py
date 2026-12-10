@@ -93,7 +93,7 @@ def olist_sales_pipeline():
     build_spark_features = BashOperator(task_id="build_spark_features",
                                         bash_command=run("spark/process_orders.py"))
 
-    @task.short_circuit
+    @task.short_circuit(ignore_downstream_trigger_rules=False)  # skip only the upload, not the summary
     def bigquery_configured():
         configured = bool(os.getenv("GCP_PROJECT"))
         print("GCP_PROJECT set - uploading to BigQuery" if configured
