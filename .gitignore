@@ -1,6 +1,7 @@
 # Data is downloaded by src/download_data.py, keep it out of Git
 data/raw/
 data/clean/
+data/features/
 data/*.db
 data/*.db-journal
 __pycache__/
