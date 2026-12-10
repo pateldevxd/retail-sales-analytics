@@ -96,7 +96,7 @@ Spark techniques used: multi-table joins, caching, `groupBy` aggregations, calen
 - creates a view for the Power BI dashboard
 
 The same SQL is tested locally with DuckDB (`cloud/test_sql_locally.py`):
-- **Retention is under 1%** one month after the first purchase in every cohort, and only 1-4% return within a year.
+- **Retention is under 1%** one month after the first purchase in every cohort, and only 2-4% of 2017 customers came back within a year.
 - **RFM:** 22% of customers are "lost big spenders" (avg R$ 269, no order in ~11 months), a clear win-back target. Only 3% are loyal repeat buyers.
 
 ## SQL findings
