@@ -31,7 +31,7 @@ retail-sales-analytics/
 ├── notebooks/         01_eda.ipynb (charts in reports/figures)
 ├── spark/             process_orders.py (feature tables in data/features)
 ├── cloud/             BigQuery loader, BigQuery SQL, local DuckDB test
-├── airflow/dags/      ETL pipeline
+├── airflow/           dags/olist_sales_pipeline.py + setup guide
 ├── dashboard/         Power BI file + screenshots
 └── reports/           data quality report and findings
 ```
@@ -54,7 +54,7 @@ python cloud/load_to_bigquery.py   # upload to BigQuery (set GCP_PROJECT first, 
 - [x] Step 3 - Exploratory analysis ([notebook](notebooks/01_eda.ipynb))
 - [x] Step 4 - PySpark processing ([job](spark/process_orders.py))
 - [x] Step 5 - BigQuery ([loader](cloud/load_to_bigquery.py), [SQL](cloud/bigquery_analysis.sql), [local preview](reports/bigquery_preview.md))
-- [ ] Step 6 - Airflow ETL pipeline
+- [x] Step 6 - Airflow ETL pipeline ([DAG](airflow/dags/olist_sales_pipeline.py), [how to run](airflow/README.md))
 - [ ] Step 7 - Machine learning (forecasting + repeat customers)
 - [ ] Step 8 - Power BI dashboard
 
@@ -98,6 +98,11 @@ Spark techniques used: multi-table joins, caching, `groupBy` aggregations, calen
 The same SQL is tested locally with DuckDB (`cloud/test_sql_locally.py`):
 - **Retention is under 1%** one month after the first purchase in every cohort, and only 2-4% of 2017 customers came back within a year.
 - **RFM:** 22% of customers are "lost big spenders" (avg R$ 269, no order in ~11 months), a clear win-back target. Only 3% are loyal repeat buyers.
+
+## Airflow pipeline
+`airflow/dags/olist_sales_pipeline.py` runs everything daily: download (only if missing) -> clean -> **data quality checks** -> SQL database and analysis, and in parallel Spark features -> BigQuery upload (skipped automatically when no Google Cloud project is set) -> summary.
+
+Tested end to end with Airflow 3.4: all 6 quality checks pass and every task succeeds. Setup: [airflow/README.md](airflow/README.md).
 
 ## SQL findings
 - **Late delivery kills reviews:** orders that arrive on time or early average **4.2-4.3 stars**, but orders 6+ days late drop to **1.7-1.8 stars**, and over 3 in 4 of them get a bad review (1-2 stars).
