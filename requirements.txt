@@ -8,5 +8,6 @@ tabulate
 pyspark>=3.5
 google-cloud-bigquery
 duckdb
+# apache-airflow>=3.0   (install inside WSL2 or Docker, see airflow/README.md)
 sqlglot
 kaggle
