@@ -32,7 +32,7 @@ retail-sales-analytics/
 ├── spark/             process_orders.py (feature tables in data/features)
 ├── cloud/             BigQuery loader, BigQuery SQL, local DuckDB test
 ├── airflow/           dags/olist_sales_pipeline.py + setup guide
-├── dashboard/         Power BI file + screenshots
+├── dashboard/         measures.dax, olist_theme.json, BUILD_GUIDE.md (+ .pbix and screenshots)
 └── reports/           data quality report and findings
 ```
 
@@ -46,6 +46,7 @@ python src/run_sql_analysis.py  # runs sql/02_business_queries.sql
 python spark/process_orders.py  # PySpark feature tables -> data/features (needs Java 17+)
 python cloud/test_sql_locally.py   # check the BigQuery SQL locally with DuckDB
 python cloud/load_to_bigquery.py   # upload to BigQuery (set GCP_PROJECT first, see the script)
+python src/build_dashboard_data.py # star schema CSVs for Power BI -> dashboard/data
 ```
 
 ## Progress
@@ -56,7 +57,7 @@ python cloud/load_to_bigquery.py   # upload to BigQuery (set GCP_PROJECT first, 
 - [x] Step 5 - BigQuery ([loader](cloud/load_to_bigquery.py), [SQL](cloud/bigquery_analysis.sql), [local preview](reports/bigquery_preview.md))
 - [x] Step 6 - Airflow ETL pipeline ([DAG](airflow/dags/olist_sales_pipeline.py), [how to run](airflow/README.md))
 - [x] Step 7 - Machine learning ([notebook](notebooks/02_ml_models.ipynb))
-- [ ] Step 8 - Power BI dashboard
+- [ ] Step 8 - Power BI dashboard: data model, DAX measures and theme ready ([build guide](dashboard/BUILD_GUIDE.md)); `.pbix` and screenshots to add
 
 ## First findings
 - 99,441 orders, 96,096 unique customers, 3,095 sellers
@@ -96,6 +97,9 @@ For total weekly revenue the error falls from 18.0% to 13.3%, and the model wins
 - ROC-AUC **0.57**: first-order data only weakly predicts a return, which is itself a finding.
 - The top 10% of scored customers return **1.8x** more often than average: a better target list for retention campaigns.
 - Strongest signal is the first category: fashion bags (7.0%), bed/bath/table (5.8%) and furniture (5.7%) buyers return far more than electronics (2.4%) or games (1.8%) buyers.
+
+## Power BI dashboard
+`src/build_dashboard_data.py` builds a **star schema** (2 fact tables, 4 dimension tables incl. a date table and RFM customer segments). [`dashboard/measures.dax`](dashboard/measures.dax) has 25+ DAX measures: time intelligence (MoM, YoY, YTD, rolling 3 months), per-order delivery and review metrics with `SUMMARIZE`/`AVERAGEX`, repeat rate with `TREATAS`, category ranking with `RANKX`, and forecast error. Four pages: Executive overview, Delivery & satisfaction, Customers, Forecast. See the [build guide](dashboard/BUILD_GUIDE.md).
 
 ## PySpark feature tables
 `spark/process_orders.py` joins 112K order items with orders, products, customers, reviews and payments in Spark, then builds:
